@@ -96,7 +96,7 @@ function AchievementTable({ onEdit }: { onEdit: (a: Achievement) => void }) {
   return (
     <div>
       <div className="mb-3 flex flex-wrap gap-2">
-        <div className="relative min-w-[200px] flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search student or program" className="bg-card pl-9" /></div>
+        <div className="relative min-w-full sm:min-w-[200px] flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search student or program" className="bg-card pl-9" /></div>
         <FilterSelect value={pos} placeholder="Any position" onChange={setPos} options={POSITIONS.map(p => ({ value: p, label: p }))} />
       </div>
       <Panel className="overflow-x-auto">

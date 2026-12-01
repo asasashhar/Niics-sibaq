@@ -1,23 +1,20 @@
-import { createFileRoute, Link, Outlet, redirect } from '@tanstack/react-router';
+import { createFileRoute, Link, Outlet } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Award, BookOpen, ExternalLink, GraduationCap, Layers, LayoutDashboard, LogOut, Menu, Sparkles, Trophy, Users } from 'lucide-react';
-import { loginHref } from 'zitejs/start';
-import { logout } from 'zitejs/auth';
+import { Award, BookOpen, KeyRound, Loader2, ExternalLink, GraduationCap, Layers, LayoutDashboard, LogOut, Menu, Sparkles, Trophy, Users } from 'lucide-react';
+import { Input } from '@project/components/ui/input';
+import { Label } from '@project/components/ui/label';
+import { toast } from 'sonner';
 import { Button } from '@project/components/ui/button';
 import { cn } from '@project/components/lib/utils';
-import { claimAdmin, getAdminStatus } from '../lib/showcase.functions';
+import { adminLogin, adminLogout, getAdminStatus } from '../lib/showcase.functions';
 import { showcaseQuery } from '../lib/showcase';
-import { useAdminMutation } from '../lib/useAdminMutation';
 
 const statusQuery = queryOptions({ queryKey: ['adminStatus'], queryFn: () => getAdminStatus() });
 
 export const Route = createFileRoute('/admin')({
   ssr: 'data-only',
-  beforeLoad: ({ context, location }) => {
-    if (!context.user) throw redirect({ href: loginHref(location.href), reloadDocument: true });
-    return { user: context.user };
-  },
   loader: ({ context }) => Promise.all([context.queryClient.query(statusQuery), context.queryClient.query(showcaseQuery)]),
   head: () => ({ meta: [{ title: 'Admin · NIICS' }] }),
   component: AdminLayout,
@@ -30,12 +27,13 @@ const NAV = [
   { to: '/admin/students', label: 'Students', icon: Users },
   { to: '/admin/achievements', label: 'Programs & Results', icon: Award },
   { to: '/admin/hero', label: 'Hero Section', icon: Sparkles },
+  { to: '/admin/account', label: 'Login & Password', icon: KeyRound },
 ] as const;
 
 function AdminLayout() {
   const { data: status } = useSuspenseQuery(statusQuery);
   const [open, setOpen] = useState(false);
-  if (!status.isAdmin) return <Gate hasAdmins={status.hasAdmins} email={status.email} />;
+  if (!status.isAdmin) return <LoginPage />;
   return (
     <div className="flex min-h-screen bg-muted/40">
       <aside className={cn('fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-foreground text-background transition-transform md:translate-x-0', open ? 'translate-x-0' : '-translate-x-full')}>
@@ -52,7 +50,7 @@ function AdminLayout() {
         </nav>
         <div className="space-y-1 border-t border-background/10 p-3">
           <Link to="/" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm opacity-70 hover:opacity-100"><ExternalLink className="h-4 w-4" /> View website</Link>
-          <button onClick={() => logout()} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm opacity-70 hover:opacity-100"><LogOut className="h-4 w-4" /> Sign out</button>
+          <button onClick={() => adminLogout().then(() => (window.location.href = '/'))} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm opacity-70 hover:opacity-100"><LogOut className="h-4 w-4" /> Sign out</button>
         </div>
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setOpen(false)} />}
@@ -67,26 +65,36 @@ function AdminLayout() {
   );
 }
 
-function Gate({ hasAdmins, email }: { hasAdmins: boolean; email: string | null }) {
-  const claim = useAdminMutation(() => claimAdmin(), 'You are now the portal admin');
+function LoginPage() {
+  const qc = useQueryClient();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await adminLogin({ data: { username, password } });
+      await qc.invalidateQueries({ queryKey: ['adminStatus'] });
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-accent to-background p-4">
-      <div className="w-full max-w-md rounded-3xl border bg-card p-8 text-center shadow-lg">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><BookOpen className="h-7 w-7" /></span>
-        <h1 className="mt-5 text-2xl font-extrabold">NIICS Admin Portal</h1>
-        {hasAdmins ? (
-          <p className="mt-2 text-sm text-muted-foreground">{email} doesn't have admin access. Ask an existing admin to add your email to the Admin Emails list.</p>
-        ) : (
-          <>
-            <p className="mt-2 text-sm text-muted-foreground">No admin has been set up yet. Claim admin access for <b>{email}</b> to start managing the showcase.</p>
-            <Button className="mt-6 w-full" disabled={claim.isPending} onClick={() => claim.mutate(undefined, { onSuccess: () => window.location.reload() })}>Claim admin access</Button>
-          </>
-        )}
-        <div className="mt-4 flex justify-center gap-4 text-sm">
-          <Link to="/" className="text-primary">Back to website</Link>
-          <button onClick={() => logout()} className="text-muted-foreground">Sign out</button>
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-3xl border bg-card p-6 shadow-lg sm:p-8">
+        <div className="text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><BookOpen className="h-7 w-7" /></span>
+          <h1 className="mt-4 text-2xl font-extrabold">Admin Login</h1>
+          <p className="mt-1 text-sm text-muted-foreground">NIICS Victory Showcase</p>
         </div>
-      </div>
+        <div className="space-y-1.5"><Label htmlFor="u">Username</Label><Input id="u" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} required /></div>
+        <div className="space-y-1.5"><Label htmlFor="p">Password</Label><Input id="p" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required /></div>
+        <Button type="submit" className="w-full" disabled={busy}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Log in</Button>
+        <Link to="/" className="block text-center text-sm text-muted-foreground hover:text-primary">Back to website</Link>
+      </form>
     </div>
   );
 }

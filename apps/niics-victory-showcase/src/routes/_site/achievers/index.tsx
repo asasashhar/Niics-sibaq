@@ -45,7 +45,7 @@ function Achievers() {
       <PageHeader eyebrow="Directory" title="All Achievers" text="Every NIICS candidate who brought home a result. Search by name, chess number or program." />
       <div className="sticky top-[92px] z-30 border-b bg-background/90 backdrop-blur">
         <div className="container mx-auto flex flex-wrap gap-2 px-4 py-3">
-          <div className="relative min-w-[220px] flex-1">
+          <div className="relative min-w-full sm:min-w-[220px] flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input value={q} onChange={e => set({ q: e.target.value || undefined })} placeholder="Name, chess no. or program" className="rounded-xl bg-card pl-9" />
           </div>

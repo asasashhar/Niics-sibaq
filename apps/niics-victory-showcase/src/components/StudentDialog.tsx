@@ -53,7 +53,7 @@ export function StudentDialog({ student, onClose }: { student: Student | null; o
               </div>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5"><Label>Chess No.</Label><Input value={chessNo} onChange={e => setChessNo(e.target.value)} placeholder="402" /></div>
             <div className="col-span-2 space-y-1.5"><Label>Full name</Label><Input value={fullName} onChange={e => setFullName(e.target.value)} /></div>
           </div>

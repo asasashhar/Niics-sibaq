@@ -421,6 +421,64 @@
           }
         }
       ]
+    },
+    {
+      "id": "th8vcVTvUe1",
+      "sdkName": "adminAccounts",
+      "name": "Admin Accounts",
+      "primaryFieldId": "fd9qHRMiSvQ",
+      "fields": [
+        {
+          "id": "fd9qHRMiSvQ",
+          "sdkName": "username",
+          "definition": {
+            "name": "Username",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsFCdUdoppH",
+          "sdkName": "passwordHash",
+          "definition": {
+            "name": "Password Hash",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fnszfjVfjME",
+          "sdkName": "passwordSalt",
+          "definition": {
+            "name": "Password Salt",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "faEctUCL78D",
+          "sdkName": "sessionTokenHash",
+          "definition": {
+            "name": "Session Token Hash",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fftRpYXRrBx",
+          "sdkName": "sessionExpires",
+          "definition": {
+            "name": "Session Expires",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
     }
   ]
 }

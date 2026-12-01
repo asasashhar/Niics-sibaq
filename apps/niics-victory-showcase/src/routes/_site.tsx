@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
-import { BookOpen, Menu, Search, ShieldCheck, X } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { BookOpen, Menu, Search, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@project/components/ui/dialog';
 import { Input } from '@project/components/ui/input';
 import { buildIndex, showcaseQuery, useShowcase } from '../lib/showcase';
@@ -25,14 +25,8 @@ function SiteLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 -mb-[88px] px-3 pt-3">
-        <div className="container mx-auto flex h-[76px] items-center gap-4 rounded-2xl border border-white/60 bg-card/90 px-4 shadow-lg backdrop-blur-md md:px-6">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary text-primary"><BookOpen className="h-5 w-5" /></span>
-            <span className="leading-none">
-              <span className="block font-display text-2xl font-extrabold text-primary">NIICS</span>
-              <span className="block text-[10px] font-medium tracking-wide text-muted-foreground">Learn • Compete • Excel</span>
-            </span>
-          </Link>
+        <div className="container mx-auto flex h-[68px] items-center gap-2 sm:h-[76px] sm:gap-4 rounded-2xl border border-white/60 bg-card/90 px-3 sm:px-4 shadow-lg backdrop-blur-md md:px-6">
+          <Logo />
           <nav className="hidden flex-1 items-center justify-center gap-1 lg:flex">
             {NAV.map(n => (
               <Link key={n.to} to={n.to} activeOptions={{ exact: n.to === '/' }} className="rounded-full px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:text-primary" activeProps={{ className: '!bg-primary !text-primary-foreground shadow' }}>
@@ -44,9 +38,6 @@ function SiteLayout() {
             <button onClick={() => setSearchOpen(true)} className="flex items-center gap-2 rounded-full border bg-background px-4 py-2.5 text-sm text-muted-foreground hover:border-primary/40 xl:w-60">
               <Search className="h-4 w-4" /><span className="hidden xl:inline">Search students, programs…</span>
             </button>
-            <Link to="/admin" className="hidden items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow hover:bg-primary/90 sm:inline-flex">
-              <ShieldCheck className="h-4 w-4 text-gold" /> Admin Portal
-            </Link>
             <button className="rounded-lg p-2 lg:hidden" onClick={() => setMenuOpen(o => !o)} aria-label="Menu">
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -59,15 +50,13 @@ function SiteLayout() {
                 {n.label}
               </Link>
             ))}
-            <Link to="/admin" onClick={() => setMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-primary">Admin Portal</Link>
           </nav>
         )}
       </header>
       <main className="flex-1"><Outlet /></main>
       <footer className="bg-primary text-primary-foreground">
         <div className="container mx-auto flex flex-col items-center justify-between gap-3 px-4 py-8 text-sm opacity-80 md:flex-row">
-          <p>© {new Date().getFullYear()} National Institute for Islamic and Contemporary Studies (NIICS)</p>
-          <Link to="/admin" className="text-xs hover:underline">Admin Portal</Link>
+          <p className="text-center md:text-left">© {new Date().getFullYear()} National Institute for Islamic and Contemporary Studies (NIICS)</p>
         </div>
       </footer>
       <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
@@ -110,5 +99,32 @@ function GlobalSearch({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function Logo() {
+  const navigate = useNavigate();
+  const clicks = useRef<number[]>([]);
+  const onClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const now = Date.now();
+    clicks.current = [...clicks.current.filter(t => now - t < 2500), now];
+    if (clicks.current.length >= 5) {
+      clicks.current = [];
+      navigate({ to: '/admin' });
+    } else if (clicks.current.length === 1) {
+      setTimeout(() => {
+        if (clicks.current.length === 1) navigate({ to: '/' });
+      }, 400);
+    }
+  };
+  return (
+    <a href="/" onClick={onClick} className="flex shrink-0 select-none items-center gap-2 sm:gap-2.5">
+      <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-primary text-primary sm:h-11 sm:w-11"><BookOpen className="h-5 w-5" /></span>
+      <span className="leading-none">
+        <span className="block font-display text-xl font-extrabold text-primary sm:text-2xl">NIICS</span>
+        <span className="hidden text-[10px] font-medium tracking-wide text-muted-foreground min-[380px]:block">Learn • Compete • Excel</span>
+      </span>
+    </a>
   );
 }

@@ -1,5 +1,4 @@
 import { zite } from 'zitejs/db';
-import { ZiteError } from 'zitejs/start';
 import type { Hero, HeroImage, Position, ProgramType, Showcase } from './types';
 
 const one = (v: string | string[] | null | undefined) => (Array.isArray(v) ? v[0] ?? null : v ?? null);
@@ -71,13 +70,3 @@ export async function loadShowcase(): Promise<Showcase> {
   };
 }
 
-export async function adminStatus(email: string | undefined) {
-  const { records } = await zite.adminEmails.findAll({ limit: 500 });
-  const list = records.map(r => (r.email ?? '').toLowerCase()).filter(Boolean);
-  return { isAdmin: !!email && list.includes(email.toLowerCase()), hasAdmins: list.length > 0 };
-}
-
-export async function requireAdmin(email: string) {
-  const { isAdmin } = await adminStatus(email);
-  if (!isAdmin) throw new ZiteError('FORBIDDEN', 'You are not an admin of this portal.');
-}
