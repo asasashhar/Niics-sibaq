@@ -118,15 +118,43 @@ function parseEnvFile(content: string) {
   }
 }
 
+function readEnvFirst(keys: string[]): string | undefined {
+  for (const key of keys) {
+    const val = process.env[key]?.trim();
+    if (val) return val;
+  }
+  return undefined;
+}
+
+const URL_ENV_KEYS = [
+  'TURSO_DATABASE_URL',
+  'TURSO_DB_URL',
+  'LIBSQL_URL',
+  'LIBSQL_DATABASE_URL',
+  'DATABASE_URL',
+];
+
+const TOKEN_ENV_KEYS = [
+  'TURSO_AUTH_TOKEN',
+  'TURSO_DB_AUTH_TOKEN',
+  'TURSO_TOKEN',
+  'LIBSQL_AUTH_TOKEN',
+  'DATABASE_AUTH_TOKEN',
+];
+
 function loadServerEnv() {
-  if (process.env.TURSO_DATABASE_URL && process.env.TURSO_AUTH_TOKEN) return;
+  if (readEnvFirst(URL_ENV_KEYS) && readEnvFirst(TOKEN_ENV_KEYS)) return;
   const dir = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [
-    path.resolve(dir, '..'),
     process.cwd(),
+    path.resolve(process.cwd(), '..'),
     path.resolve(process.cwd(), '../..'),
+    path.resolve(dir, '..'),
+    path.resolve(dir, '../..'),
+    path.resolve(dir, '../../..'),
+    path.resolve(dir, '../../../..'),
   ];
-  for (const base of candidates) {
+  for (const base of new Set(candidates)) {
     for (const file of ['.env.local', '.env']) {
       const fullPath = path.join(base, file);
       if (fs.existsSync(fullPath)) {
@@ -148,10 +176,12 @@ const globalState = globalThis as typeof globalThis & {
 function getTursoClient(): Client {
   if (globalState.__tursoClient) return globalState.__tursoClient;
   loadServerEnv();
-  const rawUrl = process.env.TURSO_DATABASE_URL?.trim();
-  const authToken = process.env.TURSO_AUTH_TOKEN?.trim();
+  const rawUrl = readEnvFirst(URL_ENV_KEYS);
+  const authToken = readEnvFirst(TOKEN_ENV_KEYS);
   if (!rawUrl) {
-    throw new Error('TURSO_DATABASE_URL is not configured in server environment.');
+    throw new Error(
+      'TURSO_DATABASE_URL is not configured in server environment. Add TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in your hosting Environment Variables (e.g., Vercel → Settings → Environment Variables) and redeploy.',
+    );
   }
   const url = rawUrl.replace(/^libsql:\/\//i, 'https://');
   globalState.__tursoClient = createClient({
