@@ -41,7 +41,7 @@ export async function login(username: string, password: string) {
   const list = [await sha(token), ...tokens(acc)].slice(0, 5);
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5);
   await zite.adminAccounts.update({ id: acc.id, record: { sessionTokenHash: list.join(','), sessionExpires: expires.toISOString() } });
-  setCookie(COOKIE, token, { httpOnly: true, secure: true, sameSite: 'lax', path: '/', expires });
+  setCookie(COOKIE, token, { httpOnly: true, secure: true, sameSite: 'none', partitioned: true, path: '/', expires });
 }
 
 export async function currentAdmin() {
@@ -64,7 +64,7 @@ export async function logoutAdmin() {
     const h = await sha(token);
     await zite.adminAccounts.update({ id: acc.id, record: { sessionTokenHash: tokens(acc).filter(t => t !== h).join(',') } });
   }
-  deleteCookie(COOKIE, { path: '/' });
+  deleteCookie(COOKIE, { path: '/', secure: true, sameSite: 'none', partitioned: true });
 }
 
 export async function changeCredentials(currentPassword: string, username: string, newPassword?: string) {

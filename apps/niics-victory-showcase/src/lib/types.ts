@@ -1,9 +1,14 @@
-export type Position = '1st' | '2nd' | '3rd' | 'A Grade' | 'B Grade';
+export type Position = '1st' | '2nd' | '3rd' | 'A Grade' | 'B Grade' | 'C Grade';
+export type Grade = 'A' | 'B' | 'C';
+export const GRADES: Grade[] = ['A', 'B', 'C'];
+export const PLACES = ['1st', '2nd', '3rd'] as const;
+export const PLACE_POINTS: Record<string, number> = { '1st': 10, '2nd': 7, '3rd': 5 };
+export const GRADE_POINTS: Record<Grade, number> = { A: 5, B: 3, C: 1 };
 export type ProgramType = 'Stage' | 'Off-Stage' | 'Group';
 
-export const POSITIONS: Position[] = ['1st', '2nd', '3rd', 'A Grade', 'B Grade'];
+export const POSITIONS: Position[] = ['1st', '2nd', '3rd', 'A Grade', 'B Grade', 'C Grade'];
 export const PROGRAM_TYPES: ProgramType[] = ['Stage', 'Off-Stage', 'Group'];
-export const DEFAULT_POINTS: Record<Position, number> = { '1st': 10, '2nd': 7, '3rd': 5, 'A Grade': 3, 'B Grade': 1 };
+export const DEFAULT_POINTS: Record<Position, number> = { '1st': 10, '2nd': 7, '3rd': 5, 'A Grade': 3, 'B Grade': 1, 'C Grade': 0 };
 
 export type Category = { id: string; name: string; description: string; displayOrder: number };
 export type ClassItem = { id: string; name: string; categoryId: string | null };
@@ -14,6 +19,7 @@ export type Achievement = {
   studentId: string | null;
   programId: string | null;
   position: Position;
+  grade: Grade | null;
   points: number;
   createdAt: string;
 };

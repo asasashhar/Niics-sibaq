@@ -7,14 +7,26 @@ const STYLE: Record<Position, string> = {
   '3rd': 'medal-bronze',
   'A Grade': 'medal-grade',
   'B Grade': 'medal-grade',
+  'C Grade': 'medal-grade',
 };
-const ICON: Record<Position, string> = { '1st': '🥇', '2nd': '🥈', '3rd': '🥉', 'A Grade': '✦', 'B Grade': '✦' };
+const ICON: Record<Position, string> = { '1st': '🥇', '2nd': '🥈', '3rd': '🥉', 'A Grade': '✦', 'B Grade': '✦', 'C Grade': '✦' };
 
 export function PositionBadge({ position, className }: { position: Position; className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold', STYLE[position], className)}>
       <span aria-hidden>{ICON[position]}</span>
       {position}
+    </span>
+  );
+}
+
+export function ResultBadges({ position, grade, className }: { position: Position; grade: string | null; className?: string }) {
+  const isPlace = !position.endsWith('Grade');
+  return (
+    <span className={cn('inline-flex flex-wrap items-center gap-1', className)}>
+      {isPlace && <PositionBadge position={position} />}
+      {grade && <span className="inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold medal-grade">{grade} Grade</span>}
+      {!isPlace && !grade && <PositionBadge position={position} />}
     </span>
   );
 }

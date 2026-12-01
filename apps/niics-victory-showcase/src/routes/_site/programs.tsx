@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { Search } from 'lucide-react';
 import { Input } from '@project/components/ui/input';
 import { Button } from '@project/components/ui/button';
-import { ChessBadge, PositionBadge } from '../../components/Badges';
+import { ChessBadge, PositionBadge, ResultBadges } from '../../components/Badges';
 import { FilterSelect } from '../../components/FilterSelect';
 import { EmptyState, PageHeader } from '../../components/StudentCard';
 import { buildIndex, POSITION_RANK, useShowcase } from '../../lib/showcase';
@@ -67,7 +67,7 @@ function Programs() {
                     if (!s) return null;
                     return (
                       <Link key={a.id} to="/achievers/$chessNo" params={{ chessNo: s.student.chessNo }} className="flex items-center gap-3 rounded-xl border px-3 py-2 hover:border-primary/40 hover:bg-accent">
-                        <PositionBadge position={a.position} />
+                        <ResultBadges position={a.position} grade={a.grade} />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold">{s.student.fullName}</p>
                           <p className="truncate text-xs text-muted-foreground">{s.className}</p>

@@ -1,10 +1,12 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
-import { ArrowLeft, Copy, Share2, Trophy } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Copy, Download, Loader2, Share2, Trophy } from 'lucide-react';
+import { VictoryCard } from '../../../components/VictoryCard';
+import type { Program } from '../../../lib/types';
 import { toast } from 'sonner';
 import { Button } from '@project/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@project/components/ui/dialog';
-import { ChessBadge, PositionBadge, StudentAvatar } from '../../../components/Badges';
+import { ChessBadge, ResultBadges, StudentAvatar } from '../../../components/Badges';
 import { StudentCard } from '../../../components/StudentCard';
 import { buildIndex, showcaseQuery, useShowcase, type StudentStats } from '../../../lib/showcase';
 
@@ -75,7 +77,7 @@ function Profile() {
                   <p className="font-semibold">{p?.title ?? 'Program removed'}</p>
                   <p className="text-xs text-muted-foreground">{p?.programType} · {a.points} pts</p>
                 </div>
-                <PositionBadge position={a.position} />
+                <ResultBadges position={a.position} grade={a.grade} />
               </div>
             );
           })}
@@ -90,12 +92,14 @@ function Profile() {
           </div>
         </section>
       )}
-      <ShareDialog s={s} open={shareOpen} onOpenChange={setShareOpen} programTitle={id => programById.get(id ?? '')?.title ?? ''} />
+      <ShareDialog s={s} open={shareOpen} onOpenChange={setShareOpen} programById={programById} />
     </>
   );
 }
 
-function ShareDialog({ s, open, onOpenChange, programTitle }: { s: StudentStats; open: boolean; onOpenChange: (o: boolean) => void; programTitle: (id: string | null) => string }) {
+function ShareDialog({ s, open, onOpenChange, programById }: { s: StudentStats; open: boolean; onOpenChange: (o: boolean) => void; programById: Map<string, Program> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = useState(false);
   const copy = async () => {
     await navigator.clipboard.writeText(window.location.href);
     toast.success('Profile link copied');
@@ -104,31 +108,38 @@ function ShareDialog({ s, open, onOpenChange, programTitle }: { s: StudentStats;
     if (navigator.share) await navigator.share({ title: `${s.student.fullName} · NIICS`, url: window.location.href }).catch(() => {});
     else copy();
   };
+  const download = async () => {
+    if (!ref.current) return;
+    setBusy(true);
+    try {
+      const { toPng } = await import('html-to-image');
+      const url = await toPng(ref.current, { pixelRatio: 3, cacheBust: true });
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `NIICS-${s.student.chessNo}-victory-card.png`;
+      a.click();
+    } catch {
+      toast.error('Could not create the image. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader><DialogTitle>Shareable Victory Card</DialogTitle></DialogHeader>
-        <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-[hsl(17_88%_40%)] p-6 text-primary-foreground">
-          <div className="flex items-center gap-2 text-sm font-bold"><Trophy className="h-4 w-4" /> NIICS · 1st Position Overall</div>
-          <div className="mt-6 flex flex-col items-center text-center">
-            <StudentAvatar name={s.student.fullName} photoUrl={s.student.photoUrl} className="h-24 w-24 rounded-full border-4 border-white/80 text-2xl" />
-            <p className="mt-3 font-mono text-sm opacity-90">#{s.student.chessNo}</p>
-            <h3 className="font-display text-2xl font-extrabold">{s.student.fullName}</h3>
-            <p className="text-sm opacity-90">{s.className} · {s.categoryName}</p>
-          </div>
-          <div className="mt-5 space-y-1.5">
-            {s.achievements.slice(0, 4).map(a => (
-              <div key={a.id} className="flex justify-between rounded-lg bg-white/15 px-3 py-1.5 text-sm">
-                <span className="truncate">{programTitle(a.programId)}</span><b>{a.position}</b>
-              </div>
-            ))}
-          </div>
-          <p className="mt-4 text-center text-xs opacity-80">Darul Huda Intercollegiate Program</p>
-        </div>
-        <p className="text-center text-xs text-muted-foreground">Take a screenshot to share on WhatsApp or Instagram.</p>
+      <DialogContent className="max-h-[95vh] overflow-y-auto bg-[hsl(45_30%_97%)] sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-3 text-left">
+            <Trophy className="h-8 w-8 text-primary" />
+            <span><span className="block font-display text-xl font-extrabold">Shareable Victory Card</span><span className="block text-sm font-normal text-muted-foreground">Celebrate your achievement</span></span>
+          </DialogTitle>
+        </DialogHeader>
+        <VictoryCard ref={ref} s={s} programById={programById} />
+        <Button className="w-full rounded-xl" size="lg" disabled={busy} onClick={download}>
+          {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />} Download card
+        </Button>
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="outline" onClick={copy}><Copy className="mr-2 h-4 w-4" /> Copy link</Button>
-          <Button onClick={share}><Share2 className="mr-2 h-4 w-4" /> Share</Button>
+          <Button variant="outline" className="rounded-xl" onClick={copy}><Copy className="mr-2 h-4 w-4" /> Copy link</Button>
+          <Button variant="outline" className="rounded-xl" onClick={share}><Share2 className="mr-2 h-4 w-4" /> Share</Button>
         </div>
       </DialogContent>
     </Dialog>

@@ -322,6 +322,11 @@
                   "value": "pPhP",
                   "label": "B Grade",
                   "color": "red"
+                },
+                {
+                  "value": "1mU8",
+                  "label": "C Grade",
+                  "color": "yellow"
                 }
               ],
               "disableColors": false
@@ -338,6 +343,34 @@
               "defaultValue": 0,
               "numberFormat": "local",
               "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fwjXEP9wzTP",
+          "sdkName": "grade",
+          "definition": {
+            "name": "Grade",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "jaqv",
+                  "label": "A",
+                  "color": "purple"
+                },
+                {
+                  "value": "1w1k",
+                  "label": "B",
+                  "color": "orange"
+                },
+                {
+                  "value": "qeoa",
+                  "label": "C",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
             }
           }
         }

@@ -4,7 +4,7 @@ import type { Achievement, Position, Showcase, Student } from './types';
 
 export const showcaseQuery = queryOptions({ queryKey: ['showcase'], queryFn: () => getShowcase() });
 
-export const POSITION_RANK: Record<Position, number> = { '1st': 0, '2nd': 1, '3rd': 2, 'A Grade': 3, 'B Grade': 4 };
+export const POSITION_RANK: Record<Position, number> = { '1st': 0, '2nd': 1, '3rd': 2, 'A Grade': 3, 'B Grade': 4, 'C Grade': 5 };
 
 export type StudentStats = {
   student: Student;
@@ -42,7 +42,7 @@ export function buildIndex(data: Showcase) {
       gold: achievements.filter(a => a.position === '1st').length,
       silver: achievements.filter(a => a.position === '2nd').length,
       bronze: achievements.filter(a => a.position === '3rd').length,
-      grades: achievements.filter(a => a.position === 'A Grade' || a.position === 'B Grade').length,
+      grades: achievements.filter(a => a.grade).length,
       points: achievements.reduce((s, a) => s + a.points, 0),
     };
   });

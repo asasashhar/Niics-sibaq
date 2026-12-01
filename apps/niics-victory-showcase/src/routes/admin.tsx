@@ -35,20 +35,20 @@ function AdminLayout() {
   const [open, setOpen] = useState(false);
   if (!status.isAdmin) return <LoginPage />;
   return (
-    <div className="flex min-h-screen bg-muted/40">
-      <aside className={cn('fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-foreground text-background transition-transform md:translate-x-0', open ? 'translate-x-0' : '-translate-x-full')}>
-        <div className="flex h-16 items-center gap-2 px-5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary"><Trophy className="h-5 w-5" /></span>
+    <div className="flex min-h-screen bg-[hsl(45_30%_97%)]">
+      <aside className={cn('fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-gradient-to-b from-primary to-[hsl(161_62%_12%)] text-primary-foreground shadow-xl transition-transform md:translate-x-0', open ? 'translate-x-0' : '-translate-x-full')}>
+        <div className="flex h-20 items-center gap-3 border-b border-white/10 px-5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold text-primary shadow"><Trophy className="h-5 w-5" /></span>
           <div><p className="font-display font-extrabold leading-none">NIICS</p><p className="text-xs opacity-60">Command Panel</p></div>
         </div>
         <nav className="flex-1 space-y-1 px-3 py-4">
           {NAV.map(n => (
-            <Link key={n.to} to={n.to} onClick={() => setOpen(false)} activeOptions={{ exact: n.to === '/admin' }} className="flex items-center gap-3 rounded-lg border-l-4 border-transparent px-3 py-2.5 text-sm font-medium opacity-70 transition hover:bg-background/10 hover:opacity-100" activeProps={{ className: '!border-primary bg-background/10 !opacity-100 text-primary' }}>
+            <Link key={n.to} to={n.to} onClick={() => setOpen(false)} activeOptions={{ exact: n.to === '/admin' }} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium opacity-75 transition hover:bg-white/10 hover:opacity-100" activeProps={{ className: 'bg-white !text-primary !opacity-100 shadow' }}>
               <n.icon className="h-4 w-4" /> {n.label}
             </Link>
           ))}
         </nav>
-        <div className="space-y-1 border-t border-background/10 p-3">
+        <div className="space-y-1 border-t border-white/10 p-3">
           <Link to="/" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm opacity-70 hover:opacity-100"><ExternalLink className="h-4 w-4" /> View website</Link>
           <button onClick={() => adminLogout().then(() => (window.location.href = '/'))} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm opacity-70 hover:opacity-100"><LogOut className="h-4 w-4" /> Sign out</button>
         </div>
@@ -59,7 +59,8 @@ function AdminLayout() {
           <button onClick={() => setOpen(true)} aria-label="Menu"><Menu className="h-5 w-5" /></button>
           <span className="ml-3 font-display font-bold">NIICS Admin</span>
         </header>
-        <main className="mx-auto max-w-7xl p-4 md:p-8"><Outlet /></main>
+        <header className="sticky top-0 z-20 hidden h-16 items-center justify-between border-b bg-card/80 px-8 backdrop-blur md:flex"><p className="text-sm text-muted-foreground">Welcome back, <b className="text-foreground">{status.username}</b></p><Link to="/" className="text-sm font-medium text-primary hover:underline">View website →</Link></header>
+        <main className="mx-auto max-w-7xl p-4 sm:p-6 md:p-8"><Outlet /></main>
       </div>
     </div>
   );

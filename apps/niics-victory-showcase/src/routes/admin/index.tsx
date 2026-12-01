@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { Award, GraduationCap, Layers, Plus, Sparkles, Users } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { AdminHeader, Panel } from '../../components/admin';
-import { PositionBadge } from '../../components/Badges';
+import { PositionBadge, ResultBadges } from '../../components/Badges';
 import { useShowcase } from '../../lib/showcase';
 
 export const Route = createFileRoute('/admin/')({ component: Dashboard });
@@ -42,7 +42,7 @@ function Dashboard() {
           <div key={a.id} className="flex items-center gap-3 border-b px-5 py-3 last:border-0">
             <span className="font-mono text-xs text-muted-foreground">#{students.get(a.studentId ?? '')?.chessNo}</span>
             <span className="flex-1 truncate text-sm font-medium">{students.get(a.studentId ?? '')?.fullName} · {programs.get(a.programId ?? '')?.title}</span>
-            <PositionBadge position={a.position} />
+            <ResultBadges position={a.position} grade={a.grade} />
           </div>
         ))}
       </Panel>

@@ -4,7 +4,8 @@ import { zite } from 'zitejs/db';
 import { loadShowcase } from './showcase.server';
 import { changeCredentials, currentAdmin, login, logoutAdmin, requireAdmin } from './adminAuth.server';
 
-const posEnum = z.enum(['1st', '2nd', '3rd', 'A Grade', 'B Grade']);
+const placeEnum = z.enum(['1st', '2nd', '3rd']);
+const gradeEnum = z.enum(['A', 'B', 'C']);
 const typeEnum = z.enum(['Stage', 'Off-Stage', 'Group']);
 const id = z.string().min(1);
 
@@ -178,9 +179,10 @@ export const deleteProgram = publicFn({ method: 'POST', description: 'Deletes a 
 
 // ---------- Achievements ----------
 export const saveAchievement = publicFn({ method: 'POST', description: 'Logs or updates an achievement' })
-  .validator(z.object({ id: z.string().optional(), studentId: id, programId: id, position: posEnum, points: z.number().int().min(0) }))
+  .validator(z.object({ id: z.string().optional(), studentId: id, programId: id, place: placeEnum.nullable(), grade: gradeEnum.nullable(), points: z.number().int().min(0) }))
   .handler(async ({ data }) => {
     await requireAdmin();
+    if (!data.place && !data.grade) throw new ZiteError('BAD_REQUEST', 'Pick a position, a grade, or both.');
     const [student, program] = await Promise.all([
       zite.students.findOne({ id: data.studentId }),
       zite.programs.findOne({ id: data.programId }),
@@ -190,7 +192,8 @@ export const saveAchievement = publicFn({ method: 'POST', description: 'Logs or 
       label: `#${student.chessNo} · ${program.title}`,
       student: [data.studentId],
       program: [data.programId],
-      position: data.position,
+      position: data.place ?? (`${data.grade} Grade` as const),
+      grade: data.grade ?? undefined,
       points: data.points,
     };
     if (data.id) await zite.achievements.update({ id: data.id, record });

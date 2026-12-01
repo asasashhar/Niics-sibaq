@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { ChessBadge, PositionBadge } from '../../../components/Badges';
+import { ChessBadge, PositionBadge, ResultBadges } from '../../../components/Badges';
 import { EmptyState, StudentCard } from '../../../components/StudentCard';
 import { buildIndex, rankStats, showcaseQuery, useShowcase } from '../../../lib/showcase';
 
@@ -55,7 +55,7 @@ function ClassView() {
                     <tr key={a.id} className="border-t">
                       <td className="px-4 py-3"><Link to="/achievers/$chessNo" params={{ chessNo: s.student.chessNo }} className="flex items-center gap-2 font-medium hover:text-primary"><ChessBadge chessNo={s.student.chessNo} />{s.student.fullName}</Link></td>
                       <td className="px-4 py-3">{programById.get(a.programId ?? '')?.title}</td>
-                      <td className="px-4 py-3"><PositionBadge position={a.position} /></td>
+                      <td className="px-4 py-3"><ResultBadges position={a.position} grade={a.grade} /></td>
                     </tr>
                   ))}
                 </tbody>

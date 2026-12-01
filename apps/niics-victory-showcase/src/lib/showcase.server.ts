@@ -1,5 +1,5 @@
 import { zite } from 'zitejs/db';
-import type { Hero, HeroImage, Position, ProgramType, Showcase } from './types';
+import type { Grade, Hero, HeroImage, Position, ProgramType, Showcase } from './types';
 
 const one = (v: string | string[] | null | undefined) => (Array.isArray(v) ? v[0] ?? null : v ?? null);
 
@@ -53,6 +53,7 @@ export async function loadShowcase(): Promise<Showcase> {
       studentId: one(a.student),
       programId: one(a.program),
       position: (a.position ?? 'A Grade') as Position,
+      grade: ((a as { grade?: string }).grade || (a.position?.endsWith(' Grade') ? a.position[0] : null)) as Grade | null,
       points: Number(a.points ?? 0),
       createdAt: String((a as { createdAt?: string }).createdAt ?? ''),
     })),

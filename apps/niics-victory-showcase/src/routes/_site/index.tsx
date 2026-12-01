@@ -36,13 +36,13 @@ function Home() {
     <>
       <HeroSection hero={data.hero} onPrimary={() => navigate({ to: '/achievers' })} onSecondary={() => navigate({ to: '/leaderboard' })} />
       <section className="container relative z-10 mx-auto -mt-16 px-4">
-        <div className="grid grid-cols-2 rounded-2xl border bg-card shadow-xl lg:grid-cols-4">
-          {metrics.map((m, i) => (
-            <div key={m.label} className={cn('flex items-center gap-4 p-5 md:p-6', i > 0 && 'lg:border-l', i % 2 === 1 && 'border-l', i >= 2 && 'border-t lg:border-t-0')}>
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary"><m.icon className="h-7 w-7" /></div>
-              <div>
-                <p className="font-display text-3xl font-extrabold tabular-nums text-primary">{m.value}</p>
-                <p className="text-sm text-muted-foreground">{m.label}</p>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {metrics.map(m => (
+            <div key={m.label} className="flex min-w-0 flex-col items-start gap-3 rounded-2xl border bg-card p-4 shadow-lg sm:flex-row sm:items-center sm:p-5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary sm:h-12 sm:w-12"><m.icon className="h-5 w-5 sm:h-6 sm:w-6" /></div>
+              <div className="min-w-0">
+                <p className="font-display text-2xl font-extrabold leading-none tabular-nums text-primary sm:text-3xl">{m.value}</p>
+                <p className="mt-1 text-xs leading-snug text-muted-foreground sm:text-sm">{m.label}</p>
               </div>
             </div>
           ))}
@@ -87,6 +87,7 @@ const MEDAL: Record<Position, { label: string; cls: string }> = {
   '3rd': { label: '3rd', cls: 'bg-gradient-to-br from-orange-300 to-orange-700 text-white' },
   'A Grade': { label: 'A', cls: 'bg-gradient-to-br from-emerald-400 to-emerald-700 text-white' },
   'B Grade': { label: 'B', cls: 'bg-gradient-to-br from-emerald-300 to-emerald-600 text-white' },
+  'C Grade': { label: 'C', cls: 'bg-gradient-to-br from-emerald-200 to-emerald-500 text-white' },
 };
 
 function FeaturedAchievers({ top }: { top: StudentStats[] }) {
