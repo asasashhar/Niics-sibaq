@@ -32,6 +32,8 @@ export type Hero = {
   ctaPrimaryText: string;
   ctaSecondaryText: string;
   images: HeroImage[];
+  trophyImageUrl: string | null;
+  trophyCaption: string;
 };
 
 export type Showcase = {

@@ -9,6 +9,21 @@ const gradeEnum = z.enum(['A', 'B', 'C']);
 const typeEnum = z.enum(['Stage', 'Off-Stage', 'Group']);
 const id = z.string().min(1);
 
+const SAFE_DATA_IMAGE_RE = /^data:image\/(png|jpeg|jpg|webp|gif|avif);base64,[A-Za-z0-9+/=]+$/i;
+const safeImageUrl = z
+  .string()
+  .trim()
+  .max(4_500_000, 'Image is too large.')
+  .refine(value => {
+    if (SAFE_DATA_IMAGE_RE.test(value)) return true;
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch {
+      return false;
+    }
+  }, 'Enter a valid http(s) image URL or upload a PNG/JPG/WebP image.');
+
 export const getShowcase = publicFn({ method: 'GET', description: 'Loads all public showcase data' }).handler(async () =>
   loadShowcase(),
 );
@@ -48,6 +63,11 @@ export const deleteCategory = publicFn({ method: 'POST', description: 'Deletes a
   .validator(z.object({ id }))
   .handler(async ({ data }) => {
     await requireAdmin();
+    const { classes, programs } = await loadShowcase();
+    await Promise.all([
+      ...classes.filter(c => c.categoryId === data.id).map(c => zite.classes.update({ id: c.id, record: { category: [] } })),
+      ...programs.filter(p => p.categoryId === data.id).map(p => zite.programs.update({ id: p.id, record: { category: [] } })),
+    ]);
     await zite.categories.delete({ id: data.id });
   });
 
@@ -100,7 +120,7 @@ const studentInput = z.object({
   chessNo: z.string().trim().min(1),
   fullName: z.string().trim().min(1),
   classId: z.string().nullable(),
-  photoUrl: z.string().nullable(),
+  photoUrl: safeImageUrl.nullable(),
 });
 
 export const saveStudent = publicFn({ method: 'POST', description: 'Creates or updates a student' })
@@ -216,13 +236,20 @@ export const saveHero = publicFn({ method: 'POST', description: 'Publishes the h
       subheadline: z.string(),
       ctaPrimaryText: z.string(),
       ctaSecondaryText: z.string(),
-      images: z.array(z.object({ url: z.string().url(), caption: z.string() })).max(10),
+      images: z.array(z.object({ url: safeImageUrl, caption: z.string() })).max(12),
+      trophyImageUrl: safeImageUrl.nullable().optional(),
+      trophyCaption: z.string().max(160).optional(),
     }),
   )
   .handler(async ({ data }) => {
     await requireAdmin();
-    const { images, ...rest } = data;
-    const record = { ...rest, heroImagesJson: JSON.stringify(images) };
+    const { images, trophyImageUrl, trophyCaption, ...rest } = data;
+    const record = {
+      ...rest,
+      heroImagesJson: JSON.stringify(images),
+      trophyImageUrl: trophyImageUrl ?? null,
+      trophyCaption: trophyCaption ?? '',
+    };
     const existing = await zite.heroSettings.findOne({});
     if (existing) await zite.heroSettings.update({ id: existing.id, record });
     else await zite.heroSettings.create({ record });

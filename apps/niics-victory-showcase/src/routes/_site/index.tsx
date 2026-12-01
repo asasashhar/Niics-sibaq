@@ -68,6 +68,11 @@ function Home() {
               </Link>
             );
           })}
+          {data.categories.length === 0 && (
+            <div className="col-span-full rounded-2xl border border-dashed bg-card/60 p-8 text-center text-sm text-muted-foreground">
+              Categories will appear here as soon as they are added in the Admin Panel.
+            </div>
+          )}
         </div>
       </section>
 
@@ -117,7 +122,11 @@ function FeaturedAchievers({ top }: { top: StudentStats[] }) {
             );
           })}
           <Link to="/leaderboard" className="flex w-[300px] shrink-0 snap-start flex-col items-center justify-center rounded-2xl bg-primary p-6 text-center text-primary-foreground shadow-lg">
-            <span className="text-4xl">🏆</span>
+            {data.hero.trophyImageUrl ? (
+              <img src={data.hero.trophyImageUrl} alt={data.hero.trophyCaption || 'Winning Trophy'} className="h-20 w-20 object-contain drop-shadow-md" />
+            ) : (
+              <span className="text-4xl">🏆</span>
+            )}
             <p className="mt-2 font-display text-3xl font-extrabold">NIICS</p>
             <p className="font-display text-lg">Excellence in Every Endeavour</p>
             <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-gold px-4 py-1.5 text-sm font-semibold text-gold">See Leaderboard <ArrowRight className="h-4 w-4" /></span>

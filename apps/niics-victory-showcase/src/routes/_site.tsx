@@ -54,13 +54,122 @@ function SiteLayout() {
         )}
       </header>
       <main className="flex-1"><Outlet /></main>
-      <footer className="bg-primary text-primary-foreground">
-        <div className="container mx-auto flex flex-col items-center justify-between gap-3 px-4 py-8 text-sm opacity-80 md:flex-row">
-          <p className="text-center md:text-left">© {new Date().getFullYear()} National Institute for Islamic and Contemporary Studies (NIICS)</p>
-        </div>
-      </footer>
+      <SiteFooter onOpenSearch={() => setSearchOpen(true)} />
       <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
+  );
+}
+
+function SiteFooter({ onOpenSearch }: { onOpenSearch: () => void }) {
+  const data = useShowcase();
+  const { stats } = useMemo(() => buildIndex(data), [data]);
+  const winnersCount = stats.filter(s => s.achievements.length > 0).length;
+  const totalPoints = data.achievements.reduce((sum, a) => sum + a.points, 0);
+  const firstPlaces = data.achievements.filter(a => a.position === '1st').length;
+
+  return (
+    <footer className="relative overflow-hidden bg-[#083B2B] text-[#F5F2EA]">
+      {/* Brushed gold top accent hairline */}
+      <div
+        aria-hidden="true"
+        className="h-[2px] w-full bg-gradient-to-r from-[#083B2B] via-[#D4A94E]/75 to-[#083B2B]"
+      />
+      {/* Subtle architectural radial glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 14% 0%, rgba(212,169,78,0.12) 0%, transparent 45%), radial-gradient(circle at 88% 100%, rgba(20,104,76,0.45) 0%, transparent 50%)',
+        }}
+      />
+
+      <div className="container relative z-10 mx-auto px-4 pb-8 pt-12 md:pt-14">
+        <div className="grid gap-10 md:grid-cols-12 md:gap-8">
+          {/* Brand & Institutional Note */}
+          <div className="md:col-span-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#D4A94E]/60 bg-white/5 text-[#E8C97A]">
+                <BookOpen className="h-5 w-5" />
+              </span>
+              <div className="leading-tight">
+                <p className="font-display text-2xl font-extrabold tracking-tight text-white">NIICS</p>
+                <p className="text-xs font-medium tracking-wide text-[#B7CEC3]">Learn · Compete · Excel</p>
+              </div>
+            </div>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-[#CFE0D7]">
+              Official Victory Showcase of the National Institute for Islamic and Contemporary Studies, celebrating
+              every candidate who carried NIICS to 1st Position Overall at the Darul Huda Intercollegiate Program.
+            </p>
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              className="mt-5 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#D4A94E]/45 bg-white/5 px-4 py-2 text-xs font-semibold text-[#F6E4AD] transition-colors hover:border-[#D4A94E] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C97A]"
+            >
+              <Search className="h-3.5 w-3.5 shrink-0" />
+              Find an Achiever or Program
+            </button>
+          </div>
+
+          {/* Quick Explore Links */}
+          <div className="md:col-span-3">
+            <h2 className="font-display text-sm font-bold tracking-wide text-[#E8C97A]">Explore Showcase</h2>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {NAV.map(n => (
+                <li key={n.to}>
+                  <Link
+                    to={n.to}
+                    activeOptions={{ exact: n.to === '/' }}
+                    className="inline-block text-[#D4E3DC] transition-colors hover:text-white hover:underline underline-offset-4"
+                  >
+                    {n.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Live Championship Summary */}
+          <div className="md:col-span-4">
+            <h2 className="font-display text-sm font-bold tracking-wide text-[#E8C97A]">Championship Record</h2>
+            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 tabular-nums">
+              <div>
+                <dt className="text-xs text-[#A9C4B8]">Total Points</dt>
+                <dd className="mt-0.5 font-display text-2xl font-extrabold text-white">{totalPoints}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#A9C4B8]">1st Positions</dt>
+                <dd className="mt-0.5 font-display text-2xl font-extrabold text-[#F3D786]">{firstPlaces}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#A9C4B8]">Winning Candidates</dt>
+                <dd className="mt-0.5 font-display text-2xl font-extrabold text-white">{winnersCount}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#A9C4B8]">Total Results</dt>
+                <dd className="mt-0.5 font-display text-2xl font-extrabold text-white">{data.achievements.length}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        {/* Bottom Gold Diamond Divider & Copyright */}
+        <div className="mt-10 flex items-center gap-3">
+          <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D4A94E]/35 to-[#D4A94E]/50" />
+          <span className="h-2 w-2 rotate-45 bg-[#D4A94E]/80" aria-hidden="true" />
+          <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#D4A94E]/35 to-[#D4A94E]/50" />
+        </div>
+
+        <div className="mt-6 flex flex-col items-center justify-between gap-2 text-xs text-[#B4CBC0] sm:flex-row">
+          <p className="text-center sm:text-left">
+            © {new Date().getFullYear()} National Institute for Islamic and Contemporary Studies (NIICS)
+          </p>
+          <p className="tracking-wide text-[#D4E3DC]">
+            Darul Huda Intercollegiate Program · 1st Position Overall
+          </p>
+        </div>
+      </div>
+    </footer>
   );
 }
 

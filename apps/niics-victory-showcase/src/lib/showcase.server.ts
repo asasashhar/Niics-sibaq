@@ -5,12 +5,14 @@ const one = (v: string | string[] | null | undefined) => (Array.isArray(v) ? v[0
 
 export const DEFAULT_HERO: Hero = {
   id: null,
-  badgeText: '🏆 1st Position Overall',
-  headline: 'Champions of the Darul Huda Intercollegiate Program',
+  badgeText: '1st Position Overall · Darul Huda Intercollegiate Program',
+  headline: 'NIICS Clinches 1st Position Overall',
   subheadline: 'Celebrating every NIICS student who carried our campus to the top.',
   ctaPrimaryText: 'Meet the Achievers',
   ctaSecondaryText: 'View Leaderboard',
   images: [],
+  trophyImageUrl: null,
+  trophyCaption: 'Overall Championship Trophy · 1st Position',
 };
 
 function parseImages(json?: string): HeroImage[] {
@@ -66,6 +68,8 @@ export async function loadShowcase(): Promise<Showcase> {
           ctaPrimaryText: hero.ctaPrimaryText ?? '',
           ctaSecondaryText: hero.ctaSecondaryText ?? '',
           images: parseImages(hero.heroImagesJson),
+          trophyImageUrl: hero.trophyImageUrl || null,
+          trophyCaption: hero.trophyCaption ?? '',
         }
       : DEFAULT_HERO,
   };
