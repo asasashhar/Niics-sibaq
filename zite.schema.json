@@ -1,0 +1,426 @@
+{
+  "tables": [
+    {
+      "id": "tgbbCry1dqU",
+      "sdkName": "categories",
+      "name": "Categories",
+      "primaryFieldId": "fhB8PqbHxB8",
+      "fields": [
+        {
+          "id": "fhB8PqbHxB8",
+          "sdkName": "name",
+          "definition": {
+            "name": "Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fmtRANXbdp4",
+          "sdkName": "description",
+          "definition": {
+            "name": "Description",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftzQxNDqjpk",
+          "sdkName": "displayOrder",
+          "definition": {
+            "name": "Display Order",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fp1xmSpnasn",
+          "sdkName": "classes",
+          "definition": {
+            "name": "Classes",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tmwMKdkvMQY",
+              "isInverse": true,
+              "allowMultiple": false,
+              "inverseFieldId": "f7eB5onFXKT"
+            }
+          }
+        },
+        {
+          "id": "frv4kCsG4X1",
+          "sdkName": "programs",
+          "definition": {
+            "name": "Programs",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tt8gJxXn4Tj",
+              "isInverse": true,
+              "allowMultiple": false,
+              "inverseFieldId": "frezxVdFX2k"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tmwMKdkvMQY",
+      "sdkName": "classes",
+      "name": "Classes",
+      "primaryFieldId": "f3fnz7EuZiF",
+      "fields": [
+        {
+          "id": "f3fnz7EuZiF",
+          "sdkName": "name",
+          "definition": {
+            "name": "Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f7eB5onFXKT",
+          "sdkName": "category",
+          "definition": {
+            "name": "Category",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tgbbCry1dqU",
+              "isInverse": false,
+              "allowMultiple": false,
+              "inverseFieldId": "fp1xmSpnasn"
+            }
+          }
+        },
+        {
+          "id": "f7586YfYoHx",
+          "sdkName": "students",
+          "definition": {
+            "name": "Students",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t4mP8qRgx3h",
+              "isInverse": true,
+              "allowMultiple": false,
+              "inverseFieldId": "f8fXB5n4QPp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4mP8qRgx3h",
+      "sdkName": "students",
+      "name": "Students",
+      "primaryFieldId": "fmaPtM7Y1gu",
+      "fields": [
+        {
+          "id": "fmaPtM7Y1gu",
+          "sdkName": "chessNo",
+          "definition": {
+            "name": "Chess No",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "frcRpZ8qksc",
+          "sdkName": "fullName",
+          "definition": {
+            "name": "Full Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8fXB5n4QPp",
+          "sdkName": "class",
+          "definition": {
+            "name": "Class",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tmwMKdkvMQY",
+              "isInverse": false,
+              "allowMultiple": false,
+              "inverseFieldId": "f7586YfYoHx"
+            }
+          }
+        },
+        {
+          "id": "f9vKe37q7ii",
+          "sdkName": "photoUrl",
+          "definition": {
+            "name": "Photo URL",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9dGorH7XYv",
+          "sdkName": "achievements",
+          "definition": {
+            "name": "Achievements",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tr6VFRUNtUo",
+              "isInverse": true,
+              "allowMultiple": false,
+              "inverseFieldId": "fwPA4jHcJZB"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tt8gJxXn4Tj",
+      "sdkName": "programs",
+      "name": "Programs",
+      "primaryFieldId": "fkLDdVGDDMh",
+      "fields": [
+        {
+          "id": "fkLDdVGDDMh",
+          "sdkName": "title",
+          "definition": {
+            "name": "Title",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "frezxVdFX2k",
+          "sdkName": "category",
+          "definition": {
+            "name": "Category",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tgbbCry1dqU",
+              "isInverse": false,
+              "allowMultiple": false,
+              "inverseFieldId": "frv4kCsG4X1"
+            }
+          }
+        },
+        {
+          "id": "f1FQ5ujFiiP",
+          "sdkName": "programType",
+          "definition": {
+            "name": "Program Type",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "oyVM",
+                  "label": "Stage",
+                  "color": "purple"
+                },
+                {
+                  "value": "wT9j",
+                  "label": "Off-Stage",
+                  "color": "orange"
+                },
+                {
+                  "value": "9UGB",
+                  "label": "Group",
+                  "color": "blue"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fbXjyyMu1XD",
+          "sdkName": "achievements",
+          "definition": {
+            "name": "Achievements",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tr6VFRUNtUo",
+              "isInverse": true,
+              "allowMultiple": false,
+              "inverseFieldId": "frujmZU71wD"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tr6VFRUNtUo",
+      "sdkName": "achievements",
+      "name": "Achievements",
+      "primaryFieldId": "f6WuYYRTRMu",
+      "fields": [
+        {
+          "id": "f6WuYYRTRMu",
+          "sdkName": "label",
+          "definition": {
+            "name": "Label",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwPA4jHcJZB",
+          "sdkName": "student",
+          "definition": {
+            "name": "Student",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t4mP8qRgx3h",
+              "isInverse": false,
+              "allowMultiple": false,
+              "inverseFieldId": "f9dGorH7XYv"
+            }
+          }
+        },
+        {
+          "id": "frujmZU71wD",
+          "sdkName": "program",
+          "definition": {
+            "name": "Program",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tt8gJxXn4Tj",
+              "isInverse": false,
+              "allowMultiple": false,
+              "inverseFieldId": "fbXjyyMu1XD"
+            }
+          }
+        },
+        {
+          "id": "fjL4SMQ1Qay",
+          "sdkName": "position",
+          "definition": {
+            "name": "Position",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "8jfx",
+                  "label": "1st",
+                  "color": "purple"
+                },
+                {
+                  "value": "82Cz",
+                  "label": "2nd",
+                  "color": "orange"
+                },
+                {
+                  "value": "qMs6",
+                  "label": "3rd",
+                  "color": "blue"
+                },
+                {
+                  "value": "ry9t",
+                  "label": "A Grade",
+                  "color": "gray"
+                },
+                {
+                  "value": "pPhP",
+                  "label": "B Grade",
+                  "color": "red"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fpf1yqMjbRQ",
+          "sdkName": "points",
+          "definition": {
+            "name": "Points",
+            "type": "number",
+            "template": {
+              "defaultValue": 0,
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tmChdNmTUbZ",
+      "sdkName": "heroSettings",
+      "name": "Hero Settings",
+      "primaryFieldId": "faYs2M5KWW1",
+      "fields": [
+        {
+          "id": "faYs2M5KWW1",
+          "sdkName": "badgeText",
+          "definition": {
+            "name": "Badge Text",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ffzAhbiu1kQ",
+          "sdkName": "headline",
+          "definition": {
+            "name": "Headline",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fdwbtdKnesU",
+          "sdkName": "subheadline",
+          "definition": {
+            "name": "Subheadline",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwmnWoKosUF",
+          "sdkName": "ctaPrimaryText",
+          "definition": {
+            "name": "CTA Primary Text",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "faz5TVbQkuV",
+          "sdkName": "ctaSecondaryText",
+          "definition": {
+            "name": "CTA Secondary Text",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fcsSruGbEXR",
+          "sdkName": "heroImagesJson",
+          "definition": {
+            "name": "Hero Images JSON",
+            "type": "long_text",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "t4Q6KRuH2iZ",
+      "sdkName": "adminEmails",
+      "name": "Admin Emails",
+      "primaryFieldId": "f5pmMCYvh8z",
+      "fields": [
+        {
+          "id": "f5pmMCYvh8z",
+          "sdkName": "email",
+          "definition": {
+            "name": "Email",
+            "type": "email",
+            "template": {}
+          }
+        }
+      ]
+    }
+  ]
+}

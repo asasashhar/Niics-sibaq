@@ -1,0 +1,13 @@
+{
+  "runtime": "start",
+  "project": {
+    "name": "NIICS Achievement Showcase",
+    "basePublicIdentifier": "f613ea65275d32ad"
+  },
+  "integrations": {
+    "github": {
+      "type": "github",
+      "connectionId": "svc_592561"
+    }
+  }
+}

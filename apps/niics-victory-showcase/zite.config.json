@@ -1,0 +1,12 @@
+{
+  "id": "6zkrrggokf",
+  "accessMode": "external",
+  "authentication": {
+    "signup": "disabled",
+    "authenticationMethods": {
+      "emailSignIn": true,
+      "googleSignIn": false,
+      "sso": false
+    }
+  }
+}
