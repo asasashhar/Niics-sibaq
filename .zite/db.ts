@@ -120,8 +120,14 @@ function parseEnvFile(content: string) {
 
 function readEnvFirst(keys: string[]): string | undefined {
   for (const key of keys) {
-    const val = process.env[key]?.trim();
-    if (val) return val;
+    const direct = process.env[key]?.trim();
+    if (direct) return direct;
+  }
+  const wanted = new Set(keys.map(k => k.toLowerCase()));
+  for (const [k, v] of Object.entries(process.env)) {
+    if (wanted.has(k.trim().toLowerCase()) && typeof v === 'string' && v.trim()) {
+      return v.trim();
+    }
   }
   return undefined;
 }
@@ -132,6 +138,8 @@ const URL_ENV_KEYS = [
   'LIBSQL_URL',
   'LIBSQL_DATABASE_URL',
   'DATABASE_URL',
+  'VITE_TURSO_DATABASE_URL',
+  'NEXT_PUBLIC_TURSO_DATABASE_URL',
 ];
 
 const TOKEN_ENV_KEYS = [
@@ -140,20 +148,35 @@ const TOKEN_ENV_KEYS = [
   'TURSO_TOKEN',
   'LIBSQL_AUTH_TOKEN',
   'DATABASE_AUTH_TOKEN',
+  'VITE_TURSO_AUTH_TOKEN',
+  'NEXT_PUBLIC_TURSO_AUTH_TOKEN',
 ];
+
+function cleanEnvValue(value: string | undefined, prefixRe: RegExp): string | undefined {
+  if (!value) return undefined;
+  let cleaned = value.trim().replace(/^["']|["']$/g, '').trim();
+  cleaned = cleaned.replace(prefixRe, '').trim();
+  return cleaned || undefined;
+}
 
 function loadServerEnv() {
   if (readEnvFirst(URL_ENV_KEYS) && readEnvFirst(TOKEN_ENV_KEYS)) return;
-  const dir = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [
     process.cwd(),
     path.resolve(process.cwd(), '..'),
     path.resolve(process.cwd(), '../..'),
-    path.resolve(dir, '..'),
-    path.resolve(dir, '../..'),
-    path.resolve(dir, '../../..'),
-    path.resolve(dir, '../../../..'),
   ];
+  try {
+    const dir = path.dirname(fileURLToPath(import.meta.url));
+    candidates.push(
+      path.resolve(dir, '..'),
+      path.resolve(dir, '../..'),
+      path.resolve(dir, '../../..'),
+      path.resolve(dir, '../../../..'),
+    );
+  } catch {
+    // Ignore non-file import.meta.url environments
+  }
   for (const base of new Set(candidates)) {
     for (const file of ['.env.local', '.env']) {
       const fullPath = path.join(base, file);
@@ -176,8 +199,8 @@ const globalState = globalThis as typeof globalThis & {
 function getTursoClient(): Client {
   if (globalState.__tursoClient) return globalState.__tursoClient;
   loadServerEnv();
-  const rawUrl = readEnvFirst(URL_ENV_KEYS);
-  const authToken = readEnvFirst(TOKEN_ENV_KEYS);
+  const rawUrl = cleanEnvValue(readEnvFirst(URL_ENV_KEYS), /^(?:url|database\s*url)\s*:\s*/i);
+  const authToken = cleanEnvValue(readEnvFirst(TOKEN_ENV_KEYS), /^(?:auth\s*)?token\s*:\s*/i);
   if (!rawUrl) {
     throw new Error(
       'TURSO_DATABASE_URL is not configured in server environment. Add TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in your hosting Environment Variables (e.g., Vercel → Settings → Environment Variables) and redeploy.',
