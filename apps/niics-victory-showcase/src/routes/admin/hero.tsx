@@ -204,11 +204,11 @@ function HeroAdmin() {
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-[440px_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[440px_1fr]">
         {/* Left Editor Stack */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {/* 1. Winning Trophy Showcase Card */}
-          <section className="rounded-2xl border bg-card p-5 shadow-sm">
+          <section className="min-w-0 overflow-hidden rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
@@ -297,14 +297,15 @@ function HeroAdmin() {
               )}
             </div>
 
-            <div className="mt-3 flex gap-2">
+            <div className="mt-3 flex min-w-0 gap-2">
               <Input
                 value={trophyUrlInput}
                 onChange={e => setTrophyUrlInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), applyTrophyUrl())}
                 placeholder="…or paste trophy image URL (https://…)"
+                className="min-w-0 flex-1"
               />
-              <Button type="button" variant="outline" size="sm" onClick={applyTrophyUrl} disabled={!trophyUrlInput.trim()}>
+              <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={applyTrophyUrl} disabled={!trophyUrlInput.trim()}>
                 Apply
               </Button>
             </div>
@@ -373,17 +374,19 @@ function HeroAdmin() {
               </label>
             </div>
 
-            <div className="mb-4 flex gap-2">
+            <div className="mb-4 flex min-w-0 gap-2">
               <Input
                 value={newUrl}
                 onChange={e => setNewUrl(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addSlideUrl())}
                 placeholder="…or paste hero image URL (https://…)"
+                className="min-w-0 flex-1"
               />
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
+                className="shrink-0"
                 onClick={addSlideUrl}
                 disabled={!newUrl.trim() || images.length >= MAX_HERO_IMAGES}
                 aria-label="Add image URL"
@@ -493,12 +496,12 @@ function HeroAdmin() {
                 <Label>Subheadline</Label>
                 <Textarea rows={3} {...field('subheadline')} />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="min-w-0 space-y-1.5">
                   <Label>Primary button</Label>
                   <Input {...field('ctaPrimaryText')} />
                 </div>
-                <div className="space-y-1.5">
+                <div className="min-w-0 space-y-1.5">
                   <Label>Secondary button</Label>
                   <Input {...field('ctaSecondaryText')} />
                 </div>
@@ -508,7 +511,7 @@ function HeroAdmin() {
         </div>
 
         {/* Right Sticky Live Preview */}
-        <div className="xl:sticky xl:top-20 xl:self-start">
+        <div className="min-w-0 xl:sticky xl:top-20 xl:self-start">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Live Homepage Preview</p>

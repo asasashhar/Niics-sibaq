@@ -1,4 +1,4 @@
-import { createRootRouteWithContext, HeadContent, Outlet, Scripts, useRouterState } from '@tanstack/react-router';
+import { createRootRouteWithContext, HeadContent, Outlet, Scripts, useRouter, useRouterState, type ErrorComponentProps } from '@tanstack/react-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { ZiteRouterContext } from 'zitejs/start';
 import { Toaster } from '@project/components/ui/sonner';
@@ -10,8 +10,45 @@ export const Route = createRootRouteWithContext<ZiteRouterContext>()({
     links: [{ rel: 'stylesheet', href: appCss }],
   }),
   component: Outlet,
+  errorComponent: RootErrorComponent,
   shellComponent: RootDocument,
 });
+
+function RootErrorComponent({ error, reset }: ErrorComponentProps) {
+  const router = useRouter();
+  const [retrying, setRetrying] = useState(false);
+
+  const handleRetry = async () => {
+    setRetrying(true);
+    try {
+      await router.invalidate();
+      reset();
+    } finally {
+      setRetrying(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
+      <div className="w-full max-w-md rounded-2xl border bg-card p-6 shadow-sm">
+        <h1 className="font-display text-xl font-bold text-primary">Connection interrupted</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {error instanceof Error && error.message && !error.message.toLowerCase().includes('failed to fetch')
+            ? error.message
+            : 'Unable to reach the server right now. Please try again.'}
+        </p>
+        <button
+          type="button"
+          disabled={retrying}
+          onClick={handleRetry}
+          className="mt-5 inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60"
+        >
+          {retrying ? 'Retrying…' : 'Try again'}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (

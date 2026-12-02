@@ -95,9 +95,9 @@ function Dashboard() {
       </div>
 
       {/* Main Two-Column Overview */}
-      <div className="mt-8 grid gap-6 lg:grid-cols-12">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Recent Achievements */}
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-lg font-bold text-primary">Recently Logged Results</h2>
             <Link
@@ -123,16 +123,18 @@ function Dashboard() {
               </div>
             ) : (
               recent.map(a => (
-                <div key={a.id} className="flex items-center gap-3 border-b px-5 py-3.5 last:border-0">
-                  <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
+                <div key={a.id} className="flex flex-wrap items-center gap-2 border-b px-4 py-3.5 last:border-0 sm:flex-nowrap sm:gap-3 sm:px-5">
+                  <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
                     #{students.get(a.studentId ?? '')?.chessNo ?? '—'}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{students.get(a.studentId ?? '')?.fullName ?? 'Unknown'}</p>
                     <p className="truncate text-xs text-muted-foreground">{programs.get(a.programId ?? '')?.title ?? '—'}</p>
                   </div>
-                  <ResultBadges position={a.position} grade={a.grade} />
-                  <span className="w-12 text-right text-xs font-bold tabular-nums text-primary">{a.points} pts</span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <ResultBadges position={a.position} grade={a.grade} />
+                    <span className="w-12 text-right text-xs font-bold tabular-nums text-primary">{a.points} pts</span>
+                  </div>
                 </div>
               ))
             )}
@@ -140,7 +142,7 @@ function Dashboard() {
         </div>
 
         {/* Hero Snapshot + Category Standings */}
-        <div className="space-y-6 lg:col-span-5">
+        <div className="min-w-0 space-y-6 lg:col-span-5">
           {/* Hero & Trophy Snapshot */}
           <Panel className="p-5">
             <div className="flex items-start justify-between gap-3">

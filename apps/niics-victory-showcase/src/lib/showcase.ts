@@ -1,8 +1,43 @@
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
-import { getShowcase } from './showcase.functions';
+import { getAdminStatus, getShowcase } from './showcase.functions';
 import type { Achievement, Position, Showcase, Student } from './types';
 
-export const showcaseQuery = queryOptions({ queryKey: ['showcase'], queryFn: () => getShowcase() });
+function isTransientFetchError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  const msg = err.message.toLowerCase();
+  return (
+    err.name === 'TypeError' &&
+    (msg.includes('failed to fetch') || msg.includes('load failed') || msg.includes('networkerror'))
+  );
+}
+
+async function withFetchRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
+  let lastError: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      if (typeof window === 'undefined' || !isTransientFetchError(err) || i === attempts - 1) {
+        throw err;
+      }
+      await new Promise(resolve => setTimeout(resolve, 600 * (i + 1)));
+    }
+  }
+  throw lastError;
+}
+
+export const showcaseQuery = queryOptions({
+  queryKey: ['showcase'],
+  queryFn: () => withFetchRetry(() => getShowcase()),
+  retry: (count, err) => isTransientFetchError(err) && count < 2,
+});
+
+export const adminStatusQuery = queryOptions({
+  queryKey: ['adminStatus'],
+  queryFn: () => withFetchRetry(() => getAdminStatus()),
+  retry: (count, err) => isTransientFetchError(err) && count < 2,
+});
 
 export const POSITION_RANK: Record<Position, number> = { '1st': 0, '2nd': 1, '3rd': 2, 'A Grade': 3, 'B Grade': 4, 'C Grade': 5 };
 

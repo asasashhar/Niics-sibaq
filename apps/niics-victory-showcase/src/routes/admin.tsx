@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useNavigate } from '@tanstack/react-router';
-import { useQueryClient, queryOptions, useSuspenseQuery } from '@tanstack/react-query';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Award,
@@ -22,14 +22,12 @@ import { Label } from '@project/components/ui/label';
 import { toast } from 'sonner';
 import { Button } from '@project/components/ui/button';
 import { cn } from '@project/components/lib/utils';
-import { adminLogin, adminLogout, getAdminStatus } from '../lib/showcase.functions';
-import { showcaseQuery, useShowcase } from '../lib/showcase';
-
-const statusQuery = queryOptions({ queryKey: ['adminStatus'], queryFn: () => getAdminStatus() });
+import { adminLogin, adminLogout } from '../lib/showcase.functions';
+import { adminStatusQuery, showcaseQuery, useShowcase } from '../lib/showcase';
 
 export const Route = createFileRoute('/admin')({
   ssr: 'data-only',
-  loader: ({ context }) => Promise.all([context.queryClient.query(statusQuery), context.queryClient.query(showcaseQuery)]),
+  loader: ({ context }) => Promise.all([context.queryClient.query(adminStatusQuery), context.queryClient.query(showcaseQuery)]),
   head: () => ({ meta: [{ title: 'Admin · NIICS' }] }),
   component: AdminLayout,
 });
@@ -45,7 +43,7 @@ const NAV = [
 ] as const;
 
 function AdminLayout() {
-  const { data: status } = useSuspenseQuery(statusQuery);
+  const { data: status } = useSuspenseQuery(adminStatusQuery);
   const showcase = useShowcase();
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -71,7 +69,7 @@ function AdminLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[hsl(45_30%_97%)]">
+    <div className="flex min-h-screen overflow-x-clip bg-[hsl(45_30%_97%)]">
       <aside
         className={cn(
           'fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-gradient-to-b from-primary to-[hsl(161_62%_12%)] text-primary-foreground shadow-xl transition-transform md:translate-x-0',
@@ -123,7 +121,7 @@ function AdminLayout() {
 
       {open && <div className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setOpen(false)} />}
 
-      <div className="flex-1 md:pl-64">
+      <div className="min-w-0 w-full flex-1 md:pl-64">
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-card/90 px-4 backdrop-blur md:hidden">
           <div className="flex items-center gap-3">
             <button type="button" onClick={() => setOpen(true)} aria-label="Menu">

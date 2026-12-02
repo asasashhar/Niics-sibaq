@@ -88,7 +88,7 @@ function CategoryDialog({ cat, onClose }: { cat: Category | null; onClose: () =>
     <Dialog open onOpenChange={o => !o && onClose()}>
       <DialogContent>
         <DialogHeader><DialogTitle>{cat ? 'Edit category' : 'New category'}</DialogTitle></DialogHeader>
-        <form className="space-y-4" onSubmit={e => { e.preventDefault(); save.mutate(undefined); }}>
+        <form className="min-w-0 space-y-4" onSubmit={e => { e.preventDefault(); save.mutate(undefined); }}>
           <div className="space-y-1.5"><Label>Name</Label><Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Junior" autoFocus /></div>
           <div className="space-y-1.5"><Label>Description</Label><Textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} /></div>
           <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button disabled={!name.trim() || save.isPending}>Save</Button></DialogFooter>

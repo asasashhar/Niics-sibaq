@@ -23,9 +23,9 @@ function Leaderboard() {
     <>
       <PageHeader eyebrow="Standings" title="Leaderboard" text="Who earned the most for NIICS — ranked by points, then 1st positions." />
       <div className="container mx-auto px-4 py-8">
-        <div className="mb-8 inline-flex rounded-xl border bg-card p-1">
+        <div className="mb-8 flex w-full max-w-full overflow-x-auto rounded-xl border bg-card p-1 sm:inline-flex sm:w-auto [scrollbar-width:none]">
           {(['individual', 'category', 'class'] as const).map(v => (
-            <button key={v} onClick={() => navigate({ search: { view: v }, replace: true })} className={cn('rounded-lg px-4 py-2 text-sm font-semibold transition-colors', view === v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
+            <button key={v} onClick={() => navigate({ search: { view: v }, replace: true })} className={cn('whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors sm:px-4', view === v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
               {v === 'individual' ? 'Top Individuals' : v === 'category' ? 'Category Toppers' : 'Class Standings'}
             </button>
           ))}
@@ -45,12 +45,12 @@ function Individuals({ ranked }: { ranked: StudentStats[] }) {
         {order.map(i => {
           const s = podium[i]!;
           return (
-            <Link key={s.student.id} to="/achievers/$chessNo" params={{ chessNo: s.student.chessNo }} className={cn('flex flex-col items-center rounded-2xl border bg-card p-6 text-center transition-all hover:-translate-y-0.5', i === 0 && 'border-primary/40 bg-gradient-to-b from-secondary to-card glow-orange sm:pb-10')}>
+            <Link key={s.student.id} to="/achievers/$chessNo" params={{ chessNo: s.student.chessNo }} className={cn('flex min-w-0 w-full flex-col items-center overflow-hidden rounded-2xl border bg-card p-6 text-center transition-all hover:-translate-y-0.5', i === 0 && 'border-primary/40 bg-gradient-to-b from-secondary to-card glow-orange sm:pb-10')}>
               <span className="text-3xl">{['🥇', '🥈', '🥉'][i]}</span>
               <StudentAvatar name={s.student.fullName} photoUrl={s.student.photoUrl} className="mt-3 h-20 w-20 rounded-full text-xl" />
-              <h3 className="mt-3 font-bold">{s.student.fullName}</h3>
-              <p className="text-xs text-muted-foreground">{s.className}</p>
-              <p className="mt-2 font-display text-2xl font-extrabold text-primary">{s.points} pts</p>
+              <h3 className="mt-3 w-full max-w-full truncate font-bold">{s.student.fullName}</h3>
+              <p className="max-w-full truncate text-xs text-muted-foreground">{s.className}</p>
+              <p className="mt-2 font-display text-2xl font-extrabold tabular-nums text-primary">{s.points} pts</p>
             </Link>
           );
         })}
@@ -64,7 +64,7 @@ function Individuals({ ranked }: { ranked: StudentStats[] }) {
             {ranked.map((s, i) => (
               <tr key={s.student.id} className="border-t hover:bg-accent/50">
                 <td className="px-4 py-3 font-bold tabular-nums text-muted-foreground">{i + 1}</td>
-                <td className="px-4 py-3"><Link to="/achievers/$chessNo" params={{ chessNo: s.student.chessNo }} className="flex items-center gap-2 font-medium hover:text-primary"><ChessBadge chessNo={s.student.chessNo} />{s.student.fullName}</Link></td>
+                <td className="px-4 py-3"><Link to="/achievers/$chessNo" params={{ chessNo: s.student.chessNo }} className="flex min-w-0 items-center gap-2 font-medium hover:text-primary"><ChessBadge chessNo={s.student.chessNo} className="shrink-0" /><span className="max-w-[180px] truncate sm:max-w-[300px] md:max-w-none">{s.student.fullName}</span></Link></td>
                 <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">{s.className}</td>
                 <td className="px-4 py-3"><MedalCounts gold={s.gold} silver={s.silver} bronze={s.bronze} /></td>
                 <td className="px-4 py-3 text-right font-bold tabular-nums">{s.points}</td>

@@ -6,7 +6,7 @@ import { changeCredentials, currentAdmin, login, logoutAdmin, requireAdmin } fro
 
 const placeEnum = z.enum(['1st', '2nd', '3rd']);
 const gradeEnum = z.enum(['A', 'B', 'C']);
-const typeEnum = z.enum(['Stage', 'Off-Stage', 'Group']);
+const typeEnum = z.enum(['Single', 'Group']);
 const id = z.string().min(1);
 
 const SAFE_DATA_IMAGE_RE = /^data:image\/(png|jpeg|jpg|webp|gif|avif);base64,[A-Za-z0-9+/=]+$/i;
@@ -192,13 +192,24 @@ export const deleteProgram = publicFn({ method: 'POST', description: 'Deletes a 
   .validator(z.object({ id }))
   .handler(async ({ data }) => {
     await requireAdmin();
-    const { achievements } = await loadShowcase();
-    await Promise.all(achievements.filter(a => a.programId === data.id).map(a => zite.achievements.delete({ id: a.id })));
+    const { achievements, students } = await loadShowcase();
+    const removed = achievements.filter(a => a.programId === data.id);
+    const remaining = achievements.filter(a => a.programId !== data.id);
+    await Promise.all(removed.map(a => zite.achievements.delete({ id: a.id })));
+    const studentById = new Map(students.map(s => [s.id, s]));
+    const orphanTeamIds = new Set(
+      removed
+        .map(a => a.studentId)
+        .filter((sid): sid is string => !!sid)
+        .filter(sid => studentById.get(sid)?.chessNo.toUpperCase().startsWith('TEAM-'))
+        .filter(sid => !remaining.some(a => a.studentId === sid)),
+    );
+    await Promise.all([...orphanTeamIds].map(sid => zite.students.delete({ id: sid })));
     await zite.programs.delete({ id: data.id });
   });
 
 // ---------- Achievements ----------
-export const saveAchievement = publicFn({ method: 'POST', description: 'Logs or updates an achievement' })
+export const saveAchievement = publicFn({ method: 'POST', description: 'Logs or updates a single program achievement' })
   .validator(z.object({ id: z.string().optional(), studentId: id, programId: id, place: placeEnum.nullable(), grade: gradeEnum.nullable(), points: z.number().int().min(0) }))
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -215,7 +226,122 @@ export const saveAchievement = publicFn({ method: 'POST', description: 'Logs or 
       position: data.place ?? (`${data.grade} Grade` as const),
       grade: data.grade ?? undefined,
       points: data.points,
+      memberIdsJson: null,
     };
+    if (data.id) await zite.achievements.update({ id: data.id, record });
+    else await zite.achievements.create({ record });
+  });
+
+export const saveGroupAchievement = publicFn({ method: 'POST', description: 'Logs or updates a group program achievement' })
+  .validator(
+    z.object({
+      id: z.string().optional(),
+      programId: id,
+      teamName: z.string().trim().max(120).optional(),
+      memberIds: z.array(id).max(30),
+      extraMembers: z.string().trim().max(500).optional(),
+      classId: z.string().nullable(),
+      place: placeEnum.nullable(),
+      grade: gradeEnum.nullable(),
+      points: z.number().int().min(0),
+    }),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    if (!data.place && !data.grade) throw new ZiteError('BAD_REQUEST', 'Pick a position, a grade, or both.');
+
+    const uniqueMemberIds = [...new Set(data.memberIds)];
+    const extraNames = (data.extraMembers ?? '')
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    if (uniqueMemberIds.length === 0 && extraNames.length === 0 && !data.teamName?.trim()) {
+      throw new ZiteError('BAD_REQUEST', 'Select at least one team member or enter a team name.');
+    }
+
+    const showcase = await loadShowcase();
+    const program = showcase.programs.find(p => p.id === data.programId);
+    if (!program) throw new ZiteError('NOT_FOUND', 'Program not found.');
+
+    const studentById = new Map(showcase.students.map(s => [s.id, s]));
+    const selectedStudents = uniqueMemberIds
+      .map(sid => studentById.get(sid))
+      .filter((s): s is NonNullable<typeof s> => !!s);
+
+    const allMemberNames: string[] = [];
+    const seenNames = new Set<string>();
+    for (const name of [...selectedStudents.map(s => s.fullName), ...extraNames]) {
+      const key = name.trim().toLowerCase();
+      if (!key || seenNames.has(key)) continue;
+      seenNames.add(key);
+      allMemberNames.push(name.trim());
+    }
+
+    const baseName =
+      data.teamName?.trim() ||
+      (allMemberNames.length > 0 ? `${allMemberNames[0]} & Team` : `${program.title} Team`);
+    const fullName = allMemberNames.length > 0 ? `${baseName} (${allMemberNames.join(', ')})` : baseName;
+
+    const resolvedClassId =
+      data.classId ||
+      selectedStudents.find(s => s.classId)?.classId ||
+      showcase.classes.find(c => c.categoryId && c.categoryId === program.categoryId)?.id ||
+      null;
+
+    const position = data.place ?? (`${data.grade} Grade` as const);
+    const memberIdsJson = selectedStudents.length > 0 ? JSON.stringify(selectedStudents.map(s => s.id)) : null;
+
+    let teamStudentId: string | null = null;
+    let teamChessNo = '';
+
+    if (data.id) {
+      const existingAch = showcase.achievements.find(a => a.id === data.id);
+      const existingStudent = existingAch?.studentId ? studentById.get(existingAch.studentId) : undefined;
+      if (existingStudent && existingStudent.chessNo.toUpperCase().startsWith('TEAM-')) {
+        await zite.students.update({
+          id: existingStudent.id,
+          record: {
+            fullName,
+            class: resolvedClassId ? [resolvedClassId] : [],
+          },
+        });
+        teamStudentId = existingStudent.id;
+        teamChessNo = existingStudent.chessNo;
+      }
+    }
+
+    if (!teamStudentId) {
+      const takenChess = new Set(showcase.students.map(s => s.chessNo.toUpperCase()));
+      const codeMatch = program.title.match(/\(([A-Za-z0-9]+)\)\s*$/);
+      const prefix = codeMatch ? codeMatch[1]!.toUpperCase() : 'GRP';
+      let candidate = `TEAM-${prefix}`;
+      let suffix = 2;
+      while (takenChess.has(candidate.toUpperCase())) {
+        candidate = `TEAM-${prefix}-${suffix++}`;
+      }
+      const createdTeam = await zite.students.create({
+        record: {
+          chessNo: candidate,
+          fullName,
+          class: resolvedClassId ? [resolvedClassId] : [],
+          photoUrl: null,
+        },
+      });
+      teamStudentId = createdTeam.id;
+      teamChessNo = candidate;
+    }
+
+    const record = {
+      label: `#${teamChessNo} · ${program.title}`,
+      student: [teamStudentId],
+      program: [program.id],
+      position,
+      grade: data.grade ?? undefined,
+      points: data.points,
+      memberIdsJson,
+    };
+
     if (data.id) await zite.achievements.update({ id: data.id, record });
     else await zite.achievements.create({ record });
   });
@@ -224,7 +350,17 @@ export const deleteAchievement = publicFn({ method: 'POST', description: 'Delete
   .validator(z.object({ id }))
   .handler(async ({ data }) => {
     await requireAdmin();
+    const existing = await zite.achievements.findOne({ id: data.id });
+    const studentId = existing?.student?.[0] ?? null;
     await zite.achievements.delete({ id: data.id });
+    if (studentId) {
+      const student = await zite.students.findOne({ id: studentId });
+      if (student?.chessNo?.toUpperCase().startsWith('TEAM-')) {
+        const { records } = await zite.achievements.findAll({ limit: 2000 });
+        const stillUsed = records.some(a => a.student?.[0] === studentId);
+        if (!stillUsed) await zite.students.delete({ id: studentId });
+      }
+    }
   });
 
 // ---------- Hero ----------

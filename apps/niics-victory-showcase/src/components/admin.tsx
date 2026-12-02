@@ -6,10 +6,12 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@project/components/ui/alert-dialog';
 
+import { cn } from '@project/components/lib/utils';
+
 export function AdminHeader({ title, text, actions }: { title: string; text: string; actions?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4 rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
-      <div>
+      <div className="min-w-0">
         <h1 className="font-display text-2xl font-extrabold text-primary md:text-3xl">{title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{text}</p>
       </div>
@@ -42,7 +44,7 @@ export function ConfirmDelete({ title, description, onConfirm, disabled }: { tit
 }
 
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`overflow-hidden rounded-2xl border bg-card shadow-sm ${className}`}>{children}</div>;
+  return <div className={cn('min-w-0 w-full overflow-hidden rounded-2xl border bg-card shadow-sm', className)}>{children}</div>;
 }
 
 export const th = 'px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground';

@@ -60,12 +60,12 @@ function ClassDialog({ cls, onClose }: { cls: ClassItem | null; onClose: () => v
     <Dialog open onOpenChange={o => !o && onClose()}>
       <DialogContent>
         <DialogHeader><DialogTitle>{cls ? 'Edit class' : 'New class'}</DialogTitle></DialogHeader>
-        <form className="space-y-4" onSubmit={e => { e.preventDefault(); if (name.trim()) save.mutate(undefined); }}>
+        <form className="min-w-0 space-y-4" onSubmit={e => { e.preventDefault(); if (name.trim()) save.mutate(undefined); }}>
           <div className="space-y-1.5"><Label>Class name</Label><Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Secondary 1" autoFocus /></div>
           <div className="space-y-1.5">
             <Label>Category</Label>
             <Select value={categoryId} onValueChange={setCategoryId}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value={NONE}>Unassigned</SelectItem>
                 {data.categories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}

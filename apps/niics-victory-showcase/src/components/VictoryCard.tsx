@@ -365,7 +365,6 @@ export function ProgramTypeIcon({
     return <BookOpen className={className} />;
   }
   if (type === 'Group') return <Users className={className} />;
-  if (type === 'Off-Stage') return <Feather className={className} />;
   return <Mic className={className} />;
 }
 

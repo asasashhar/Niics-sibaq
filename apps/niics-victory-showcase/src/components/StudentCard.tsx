@@ -19,7 +19,7 @@ export function StudentCard({ s, rank, programById, onOpenVictoryCard }: Student
   const isTopThree = typeof rank === 'number' && rank <= 3;
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-[#FDFCF9] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0A4633]/35 hover:shadow-[0_18px_38px_-18px_rgba(10,70,51,0.22)]">
+    <article className="group relative flex min-w-0 w-full flex-col overflow-hidden rounded-2xl border border-[#E5DFD2] bg-[#FDFCF9] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0A4633]/35 hover:shadow-[0_18px_38px_-18px_rgba(10,70,51,0.22)]">
       {/* Subtle gold/emerald hairline accent at top */}
       <div
         aria-hidden="true"

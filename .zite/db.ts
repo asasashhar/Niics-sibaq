@@ -53,7 +53,7 @@ export interface StudentRecord extends BaseRecord {
 export interface ProgramRecord extends BaseRecord {
   title?: string;
   category?: string[];
-  programType?: 'Stage' | 'Off-Stage' | 'Group';
+  programType?: 'Single' | 'Group' | 'Stage' | 'Off-Stage';
 }
 
 export interface AchievementRecord extends BaseRecord {
@@ -63,6 +63,7 @@ export interface AchievementRecord extends BaseRecord {
   position?: string;
   grade?: string;
   points?: number;
+  memberIdsJson?: string | null;
 }
 
 export interface HeroSettingsRecord extends BaseRecord {
@@ -240,7 +241,7 @@ const SCHEMA_STATEMENTS: string[] = [
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL,
     category_id TEXT REFERENCES categories(id) ON DELETE SET NULL,
-    program_type TEXT NOT NULL DEFAULT 'Stage',
+    program_type TEXT NOT NULL DEFAULT 'Single',
     created_at TEXT NOT NULL
   )`,
   `CREATE TABLE IF NOT EXISTS achievements (
@@ -251,6 +252,7 @@ const SCHEMA_STATEMENTS: string[] = [
     position TEXT NOT NULL DEFAULT 'A Grade',
     grade TEXT,
     points INTEGER NOT NULL DEFAULT 0,
+    member_ids TEXT,
     created_at TEXT NOT NULL
   )`,
   `CREATE TABLE IF NOT EXISTS hero_settings (
@@ -301,6 +303,13 @@ async function initDatabase(): Promise<void> {
   }
   if (!colNames.has('trophy_caption')) {
     await client.execute("ALTER TABLE hero_settings ADD COLUMN trophy_caption TEXT NOT NULL DEFAULT ''");
+  }
+
+  // Ensure member_ids column exists on achievements for group program member tracking
+  const achCols = await client.execute('PRAGMA table_info(achievements)');
+  const achColNames = new Set(achCols.rows.map(r => String(r.name ?? '')));
+  if (!achColNames.has('member_ids')) {
+    await client.execute('ALTER TABLE achievements ADD COLUMN member_ids TEXT');
   }
 
   // Seed initial default Hero Settings row if none exists
@@ -618,6 +627,7 @@ export const zite = {
       position: { column: 'position', type: 'string' },
       grade: { column: 'grade', type: 'nullableString' },
       points: { column: 'points', type: 'number' },
+      memberIdsJson: { column: 'member_ids', type: 'nullableString' },
     },
   }),
   heroSettings: new TursoTable<HeroSettingsRecord>({

@@ -23,7 +23,7 @@ function SiteLayout() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       <header className="sticky top-0 z-40 -mb-[88px] px-3 pt-3">
         <div className="container mx-auto flex h-[68px] items-center gap-2 sm:h-[76px] sm:gap-4 rounded-2xl border border-white/60 bg-card/90 px-3 sm:px-4 shadow-lg backdrop-blur-md md:px-6">
           <Logo />

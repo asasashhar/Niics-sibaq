@@ -24,6 +24,20 @@ function parseImages(json?: string): HeroImage[] {
   }
 }
 
+function parseMemberIds(json?: string | null): string[] {
+  if (!json) return [];
+  try {
+    const v = JSON.parse(json);
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length > 0) : [];
+  } catch {
+    return [];
+  }
+}
+
+function normalizeProgramType(raw?: string | null): ProgramType {
+  return raw === 'Group' ? 'Group' : 'Single';
+}
+
 export async function loadShowcase(): Promise<Showcase> {
   const [cats, classes, students, programs, achievements, hero] = await Promise.all([
     zite.categories.findAll({ limit: 2000 }),
@@ -48,7 +62,7 @@ export async function loadShowcase(): Promise<Showcase> {
       photoUrl: s.photoUrl || null,
     })),
     programs: programs.records
-      .map(p => ({ id: p.id, title: p.title ?? '', categoryId: one(p.category), programType: (p.programType ?? 'Stage') as ProgramType }))
+      .map(p => ({ id: p.id, title: p.title ?? '', categoryId: one(p.category), programType: normalizeProgramType(p.programType) }))
       .sort((a, b) => a.title.localeCompare(b.title)),
     achievements: achievements.records.map(a => ({
       id: a.id,
@@ -57,6 +71,7 @@ export async function loadShowcase(): Promise<Showcase> {
       position: (a.position ?? 'A Grade') as Position,
       grade: ((a as { grade?: string }).grade || (a.position?.endsWith(' Grade') ? a.position[0] : null)) as Grade | null,
       points: Number(a.points ?? 0),
+      memberIds: parseMemberIds(a.memberIdsJson),
       createdAt: String((a as { createdAt?: string }).createdAt ?? ''),
     })),
     hero: hero

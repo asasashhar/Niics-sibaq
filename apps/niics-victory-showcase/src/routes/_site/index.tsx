@@ -58,13 +58,13 @@ function Home() {
             const medals = inCat.reduce((n, s) => n + s.gold + s.silver + s.bronze, 0);
             const pts = inCat.reduce((n, s) => n + s.points, 0);
             return (
-              <Link key={cat.id} to="/categories" hash={cat.id} className="group flex items-center gap-4 rounded-2xl border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
-                <span className={cn('flex h-16 w-16 shrink-0 items-center justify-center rounded-full', st.cls)}><st.icon className="h-7 w-7" /></span>
+              <Link key={cat.id} to="/categories" hash={cat.id} className="group flex min-w-0 w-full items-center gap-4 overflow-hidden rounded-2xl border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+                <span className={cn('flex h-14 w-14 shrink-0 items-center justify-center rounded-full sm:h-16 sm:w-16', st.cls)}><st.icon className="h-6 w-6 sm:h-7 sm:w-7" /></span>
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate text-lg font-bold">{cat.name}</h3>
-                  <p className="text-xs text-muted-foreground">{data.classes.filter(c => c.categoryId === cat.id).length} Classes • {medals} Medals • <b className="text-gold">{pts} pts</b></p>
+                  <p className="truncate text-xs text-muted-foreground">{data.classes.filter(c => c.categoryId === cat.id).length} Classes • {medals} Medals • <b className="text-gold">{pts} pts</b></p>
                 </div>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-primary transition group-hover:bg-primary group-hover:text-primary-foreground"><ChevronRight className="h-4 w-4" /></span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-primary transition group-hover:bg-primary group-hover:text-primary-foreground"><ChevronRight className="h-4 w-4" /></span>
               </Link>
             );
           })}
@@ -106,22 +106,22 @@ function FeaturedAchievers({ top }: { top: StudentStats[] }) {
       <div className="relative">
         <button onClick={() => scroll(-1)} aria-label="Previous" className="absolute -left-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border bg-card shadow md:flex"><ChevronLeft className="h-5 w-5" /></button>
         <button onClick={() => scroll(1)} aria-label="Next" className="absolute -right-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border bg-card shadow md:flex"><ChevronRight className="h-5 w-5" /></button>
-        <div ref={ref} className="flex snap-x gap-4 overflow-x-auto pb-2 [scrollbar-width:none]">
+        <div ref={ref} className="flex max-w-full snap-x gap-4 overflow-x-auto pb-2 [scrollbar-width:none]">
           {top.map(s => {
             const best = s.achievements[0]!;
             const m = MEDAL[best.position];
             return (
-              <Link key={s.student.id} to="/achievers/$chessNo" params={{ chessNo: s.student.chessNo }} className="w-[220px] shrink-0 snap-start rounded-2xl border bg-card p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+              <Link key={s.student.id} to="/achievers/$chessNo" params={{ chessNo: s.student.chessNo }} className="w-[216px] shrink-0 snap-start overflow-hidden rounded-2xl border bg-card p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-lg sm:w-[220px]">
                 <div className="relative mx-auto w-fit">
                   <StudentAvatar name={s.student.fullName} photoUrl={s.student.photoUrl} className="h-28 w-28 rounded-full border-4 border-secondary text-2xl" />
-                  <span className={cn('absolute -right-6 -top-1 flex h-12 w-12 items-center justify-center rounded-full border-2 border-white font-display text-lg font-extrabold shadow-md', m.cls)}>{m.label}</span>
+                  <span className={cn('absolute -right-5 -top-1 flex h-11 w-11 items-center justify-center rounded-full border-2 border-white font-display text-base font-extrabold shadow-md', m.cls)}>{m.label}</span>
                 </div>
                 <h3 className="mt-4 truncate text-lg font-bold">{s.student.fullName}</h3>
                 <p className="truncate text-sm text-muted-foreground">{s.className} • {programs.get(best.programId ?? '') ?? ''}</p>
               </Link>
             );
           })}
-          <Link to="/leaderboard" className="flex w-[300px] shrink-0 snap-start flex-col items-center justify-center rounded-2xl bg-primary p-6 text-center text-primary-foreground shadow-lg">
+          <Link to="/leaderboard" className="flex w-[268px] shrink-0 snap-start flex-col items-center justify-center rounded-2xl bg-primary p-6 text-center text-primary-foreground shadow-lg sm:w-[300px]">
             {data.hero.trophyImageUrl ? (
               <img src={data.hero.trophyImageUrl} alt={data.hero.trophyCaption || 'Winning Trophy'} className="h-20 w-20 object-contain drop-shadow-md" />
             ) : (

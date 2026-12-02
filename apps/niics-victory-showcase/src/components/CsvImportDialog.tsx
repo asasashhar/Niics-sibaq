@@ -33,8 +33,13 @@ export function CsvImportDialog({ open, onOpenChange }: { open: boolean; onOpenC
           <DialogTitle>Bulk CSV Import</DialogTitle>
           <DialogDescription>One student per line: <code>chess_no, full_name, class_name</code>. Duplicate chess numbers are skipped.</DialogDescription>
         </DialogHeader>
-        <input type="file" accept=".csv,text/csv" onChange={onFile} className="text-sm" />
-        <Textarea rows={8} value={text} onChange={e => setText(e.target.value)} placeholder={'chess_no, full_name, class_name\n701, Muhammed Ziyad, Secondary 1'} className="font-mono text-xs" />
+        <input
+          type="file"
+          accept=".csv,text/csv"
+          onChange={onFile}
+          className="w-full max-w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-accent file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary"
+        />
+        <Textarea rows={8} value={text} onChange={e => setText(e.target.value)} placeholder={'chess_no, full_name, class_name\n701, Muhammed Ziyad, Secondary 1'} className="w-full font-mono text-xs" />
         <p className="text-xs text-muted-foreground">{rows.length} row(s) ready</p>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>

@@ -1,18 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useSuspenseQuery, useMutation, queryOptions, useQueryClient } from '@tanstack/react-query';
+import { useSuspenseQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Label } from '@project/components/ui/label';
-import { getAdminStatus, updateAdminCredentials } from '../../lib/showcase.functions';
-
-const statusQuery = queryOptions({ queryKey: ['adminStatus'], queryFn: () => getAdminStatus() });
+import { updateAdminCredentials } from '../../lib/showcase.functions';
+import { adminStatusQuery } from '../../lib/showcase';
 
 export const Route = createFileRoute('/admin/account')({ component: Account });
 
 function Account() {
-  const { data } = useSuspenseQuery(statusQuery);
+  const { data } = useSuspenseQuery(adminStatusQuery);
   const qc = useQueryClient();
   const [username, setUsername] = useState(data.username ?? '');
   const [current, setCurrent] = useState('');
